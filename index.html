@@ -2,106 +2,60 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101117">
-<title>Site hub · QuasarX35</title>
+<title>QuasarX35 · Sites</title>
 <style>
-*{box-sizing:border-box}
-body{margin:auto;width:min(1100px,89%);background:#101117;color:#faf9ff;font:16px system-ui,sans-serif}
-header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
-header,footer{padding:24px 0;border-bottom:1px solid #33343e}
-a{color:inherit;text-decoration:none}
-header strong{font-size:19px;letter-spacing:-.7px}
-strong span{color:#c4adff;font-size:25px;vertical-align:-1px;margin-right:8px}
-nav,footer{font-size:14px;color:#bec0cd}
-nav a:hover,footer a:hover{color:white;text-decoration:underline}
-.hero{position:relative;isolation:isolate;overflow:hidden;padding:65px 0 60px}
-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-small,output{font:12px monospace;letter-spacing:1.6px;color:#c5b1ff;text-transform:uppercase}
-h1{font-size:clamp(54px,8vw,98px);letter-spacing:-.075em;line-height:1;margin:14px 0 19px}
-h1 span{color:#bd9eff}
-p{color:#b9bbca;margin:0;line-height:1.55}
-.row{border-bottom:1px solid #323340;padding-bottom:16px}
-h2{margin:0;font-size:20px;font-weight:550;letter-spacing:-.6px}
-output{margin-left:9px}
-input{width:min(42vw,270px);background:#191a23;color:white;border:1px solid #373947;border-radius:10px;padding:12px 14px;font-size:16px}
-input::placeholder{color:#a8a9ba}
-:focus-visible{outline:3px solid #b698ff;outline-offset:3px}
-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:18px;margin:24px 0}
-article{min-width:0}
-article a{display:block;height:100%;padding:24px;background:#1a1b25;border:1px solid #333541;border-radius:18px;position:relative;transition:.2s}
-article a:hover{background:#212230;border-color:var(--accent);transform:translateY(-3px)}
-svg{width:52px;height:52px;background:var(--accent);padding:12px;border-radius:15px;color:#171725}
-i{position:absolute;right:23px;top:20px;color:#bfc0ce;font:25px system-ui}
-h3{margin:26px 0 6px;font-size:22px;letter-spacing:-.65px;overflow-wrap:anywhere}
-article p{font-size:15px}
-footer{margin:54px 0 14px;border-top:1px solid #33343e;border-bottom:0;flex-wrap:wrap}
-#notice{font-size:14px}
-@media(max-width:650px){.hero{padding:46px 0 35px}.hero p{max-width:65%;font-size:14px}canvas{opacity:.65}header strong{font-size:16px}nav{font-size:13px}article a{padding:20px}h3{margin-top:18px}footer{margin-top:32px}}
+:root{color-scheme:light dark;font:17px/1.5 system-ui,sans-serif}
+body{max-width:38rem;margin:8vh auto;padding:0 1.25rem}
+header,a{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+header{margin-bottom:1.5rem}
+h1{font-size:1.4rem;letter-spacing:-.04em;margin:0}
+a{color:inherit;text-decoration:none;overflow-wrap:anywhere;padding:.9rem 0}
+header a{font-size:.9rem}
+nav a{border-top:1px solid #8885}
+nav a:after{content:"↗";opacity:.65}
+a:hover{text-decoration:underline}
+input{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;margin-bottom:1rem}
+[hidden]{display:none}
 </style>
-<header><strong><span aria-hidden="true">✦</span>QuasarX35</strong><nav><a href="https://github.com/QuasarX35">GitHub ↗</a></nav></header>
+<header><h1>QuasarX35</h1><a href="https://github.com/QuasarX35">GitHub</a></header>
 <main>
-<div class="hero"><canvas aria-hidden="true"></canvas><small>QuasarX35.github.io</small><h1>Site hub<span>.</span></h1><p>My websites, tools and experiments.</p></div>
-<div class="row"><h2>All sites <output id="total"></output></h2><input type="search" placeholder="Search sites" aria-label="Search sites"></div>
-<section aria-label="Sites"></section>
-<p id="empty" hidden>No matching sites. Try another search.</p>
-<p id="notice" role="status"></p>
+<input type="search" aria-label="Search sites" placeholder="Search sites" hidden>
+<nav aria-label="Sites">
+<a href="https://quasarx35.github.io/QuasarX35/">My profile</a>
+<a href="https://kyze-palindrome-checker.netlify.app/">Palindrome Checker</a>
+</nav>
+<p id="empty" hidden>No matching sites.</p>
+<p role="status"></p>
 </main>
-<footer><span>QuasarX35</span><a href="https://github.com/QuasarX35/quasarx35.github.io/tree/main">Hub source ↗</a></footer>
 <script>
-const sites = [
-  ['My profile','About me and my interests.','https://quasarx35.github.io/QuasarX35/'],
-  ['Palindrome Checker','Check if a phrase reads the same backwards.','https://kyze-palindrome-checker.netlify.app/']
-];
-const paths=['M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2','M3 8h18l-5-5 M21 16H3l5 5','M8 5l-7 7 7 7 M16 5l7 7-7 7'];
-const get=s=>document.querySelector(s), search=get('input');
-function render(){
- const grid=get('section'); grid.replaceChildren();
- sites.forEach(([title,desc,url],i)=>{
- if(!(title+' '+desc).toLowerCase().includes(search.value.trim().toLowerCase()))return;
- const card=document.createElement('article');
- card.style.setProperty('--accent',['#c5adff','#8de2cf','#ffc797'][i%3]);
- card.innerHTML='<a><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path/></svg><i aria-hidden="true">↗</i><h3></h3><p></p></a>';
- card.querySelector('path').setAttribute('d',paths[Math.min(i,2)]);
- card.firstChild.href=url;card.querySelector('h3').textContent=title;card.querySelector('p').textContent=desc;
- grid.append(card);
- });
- get('output').textContent=String(grid.childElementCount).padStart(2,'0');
- get('#empty').hidden=!!grid.childElementCount;
+const list = document.querySelector('nav');
+const search = document.querySelector('input');
+function filterSites() {
+  const query = search.value.trim().toLowerCase();
+  for (const link of list.children) {
+    link.hidden = !link.textContent.toLowerCase().includes(query);
+  }
+  document.querySelector('#empty').hidden = !!list.querySelector('a:not([hidden])');
 }
-search.oninput=render;render();
-async function discover(){
- const response=await fetch('https://api.github.com/repos/QuasarX35/quasarx35.github.io/git/trees/main?recursive=1');
- if(!response.ok)throw Error();
- const data=await response.json();
- if(data.truncated)throw Error();
- for(const file of data.tree){
- const match=/^sites\/([a-zA-Z0-9][a-zA-Z0-9_-]*)\/index\.html$/.exec(file.path);
- if(!match||file.type!=='blob')continue;
- const name=match[1];
- sites.push([name.replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),'/sites/'+name+'/','./sites/'+name+'/']);
- }
- render();
+search.oninput = filterSites;
+async function loadSites() {
+  const response = await fetch('https://api.github.com/repos/QuasarX35/quasarx35.github.io/git/trees/main?recursive=1');
+  if (!response.ok) throw Error();
+  const data = await response.json();
+  if (data.truncated) throw Error();
+  for (const file of data.tree) {
+    const match = /^sites\/([a-zA-Z0-9][a-zA-Z0-9_-]*)\/index\.html$/.exec(file.path);
+    if (!match || file.type !== 'blob') continue;
+    const link = document.createElement('a');
+    link.href = './sites/' + match[1] + '/';
+    link.textContent = match[1].replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+    list.append(link);
+  }
+  search.hidden = list.children.length < 6;
+  filterSites();
 }
-if(location.hostname==='quasarx35.github.io')discover().catch(()=>get('#notice').textContent='Could not load additional sites from GitHub. Refresh to retry.');
-function draw(){
- const canvas=get('canvas'),ctx=canvas.getContext('2d'),w=canvas.offsetWidth,h=canvas.offsetHeight,d=Math.min(devicePixelRatio,2);
- canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
- const r=Math.min(w*.155,129),x=w*.79,y=h*.50;
- ctx.translate(x,y);ctx.rotate(-.32);
- const glow=ctx.createRadialGradient(0,0,0,0,0,2*r);
- glow.addColorStop(0,'#7741f376');glow.addColorStop(1,'#7741f300');ctx.fillStyle=glow;ctx.fillRect(-2*r,-2*r,4*r,4*r);
- for(let i=0;i<88;i++){
- ctx.fillStyle=i%6?'#bab1e78a':'#fff';ctx.fillRect(r*2.1*Math.sin(i*743),r*1.6*Math.cos(i*47),1.6,1.6);
- }
- function ring(a,b,start,end,color){ctx.strokeStyle=color;ctx.beginPath();ctx.ellipse(0,0,a*r,b*r,0,start,end);ctx.stroke()}
- for(let j=0;j<2;j++)ring(1.36+j*.23,.36+j*.1,Math.PI,2*Math.PI,'#af94f6');
- const planet=ctx.createRadialGradient(-r*.35,-r*.55,0,0,0,r*.82);
- ['#fbe5ff','#be9cfe','#7048e6','#251852','#17132c'].forEach((c,i)=>planet.addColorStop(i/4,c));
- ctx.fillStyle=planet;ring(.81,.81,0,7,'#b691ff');ctx.fill();
- for(let k=-8;k<=8;k++)ring(.81*Math.sqrt(1-k*k/81),.81,0,7,'#ded4ff30');
- for(let j=0;j<2;j++)ring(1.36+j*.23,.36+j*.1,0,Math.PI,'#dfceff');
- ctx.fillStyle='#9cffe1';ctx.beginPath();ctx.arc(1.36*r,0,5,0,7);ctx.fill();
-}
-draw();window.onresize=draw;
+loadSites().catch(() => {
+  document.querySelector('[role=status]').textContent = 'Unable to load additional sites. Refresh to retry.';
+});
 </script>
 </html>
