@@ -18,7 +18,7 @@ a:hover{text-decoration:underline}
 input{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;margin-bottom:1rem}
 [hidden]{display:none}
 </style>
-<header><h1><a href="https://github.com/QuasarX35">QuasarX35</a></h1><a href="https://script.google.com/macros/s/AKfycbxvocJ1zvy2KBCWxttc3d1ih9uGvB9ZElH75OeFyQCmyOB6IYdlinoLx1kP8ez6Uzk/exec">Sign in with Google</a></header>
+<header><h1><a href="https://github.com/QuasarX35">QuasarX35</a></h1><a id="sync" href="https://script.google.com/macros/s/AKfycbxvocJ1zvy2KBCWxttc3d1ih9uGvB9ZElH75OeFyQCmyOB6IYdlinoLx1kP8ez6Uzk/exec">Sign in with Google</a></header>
 <main>
 <input type="search" aria-label="Search sites" placeholder="Search sites" hidden>
 <nav aria-label="Sites">
@@ -58,6 +58,39 @@ window.addEventListener('storage', event => {
   if (event.key === key) sortSites();
 });
 sortSites();
+// Only Home requests should switch views. A direct visit stays public.
+if (location.search === '?home' && window === window.top) {
+  history.replaceState(null, '', location.pathname);
+  const sync = document.querySelector('#sync');
+  const token = crypto.randomUUID().replaceAll('-', '');
+  const probe = document.createElement('iframe');
+  probe.hidden = true;
+  probe.title = 'Check synced hub access';
+  probe.referrerPolicy = 'no-referrer';
+  const events = new AbortController();
+  const timer = setTimeout(stop, 6500);
+  function stop() {
+    clearTimeout(timer);
+    events.abort();
+    probe.remove();
+    sync.textContent = 'Sign in with Google';
+  }
+  window.addEventListener('message', event => {
+    if (event.data?.hubCheck !== token) return;
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(event.origin)) return;
+    let source = event.source;
+    while (source && source !== window && source !== probe.contentWindow) source = source.parent;
+    if (!source || source !== probe.contentWindow) return;
+    stop();
+    location.replace(sync.href);
+  }, {signal:events.signal});
+  for (const name of ['pointerdown','keydown','pagehide']) {
+    window.addEventListener(name, stop, {signal:events.signal});
+  }
+  sync.textContent = 'Checking sync…';
+  probe.src = sync.href + '?homeCheck=' + token;
+  document.body.append(probe);
+}
 function filterSites() {
   const query = search.value.trim().toLowerCase();
   for (const link of list.children) {
