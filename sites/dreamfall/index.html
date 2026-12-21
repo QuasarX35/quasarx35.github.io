@@ -38,6 +38,7 @@ main{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}#openLocal{font
 <p><button id="chooseSource">Choose original video…</button></p>
 <p>The mix stays on your device. Allow room for the original, temporary file and download. Use a regular tab with private browsing off. Save WebM to Files if your photo library won’t accept it.</p></details>
 <div id="ready" hidden><a id="downloadMix">Download mix</a> <button id="shareMix">Share…</button> <button id="discard">Clear temporary mix</button></div>
+<div id="seekHint" hidden role="status">Still seeking in the stream. For faster jumps, download this language under “Export on your phone” and choose Open local videos.</div>
 <div id="status" role="status"></div>
 <footer class="muted"><span>English subtitles · E / J / C to switch voices · Space to play or pause</span><span id="credit"></span></footer>
 </main>
@@ -246,7 +247,7 @@ $('now').onclick=()=>{$('start').value=format(Math.floor(v.currentTime*10)/10);c
 level.oninput=()=>{$('percent').value=Math.round(level.value*100)+'%';sync()};
 function playAt(t){
  if(pending){pending.base=mapTime(lang,Math.max(0,t),true);pending.play=true;return}
- v.currentTime=Math.max(0,t);v.play().catch(()=>say('Press play to preview.'))}
+ v.currentTime=Math.max(0,t);v.play().catch(err=>{if(err.name!=='AbortError')say('Press play to preview.')})}
 $('preview').onclick=()=>{if(commit())playAt(start-2)};
 $('peak').onclick=()=>playAt(start+(hoyo[song]?hoyo[song][mode]-8:song==='magic'?169:239));
 for(const id of Object.keys(cues))$(id).onclick=()=>{mode=id;offset=0;start=cueFor(id,lang);say('');reflect();playAt(start-2)};
@@ -257,6 +258,16 @@ function relocate(old,to){
 for(const event of ['playing','seeked','ratechange','timeupdate'])v.addEventListener(event,sync);
 for(const event of ['pause','seeking','ended'])v.addEventListener(event,stopMusic);
 setInterval(sync,100);
+let seekTimer;
+function clearSeekHint(){
+ clearTimeout(seekTimer);
+ $('seekHint').hidden=true;
+}
+v.addEventListener('seeking',()=>{
+ clearSeekHint();
+ if(!localVideos[lang])seekTimer=setTimeout(()=>{$('seekHint').hidden=!v.seeking},6000);
+});
+for(const event of ['seeked','emptied','error'])v.addEventListener(event,clearSeekHint);
 </script><script src="./mobile.js"></script><script>
 let targetLang;
 $('save').onclick=()=>{
@@ -264,7 +275,7 @@ $('save').onclick=()=>{
  if(!musicBuffer)return;
  v.pause();targetLang=lang;
  if(sources[lang])return saveMix(sources[lang]);
- $('steps').open=true; say('Select '+lang+'.webm from the Dreamfall folder to let Chrome read the video for export.');
+ $('steps').open=true; say('Select the original '+lang+'.webm from Files or Downloads to export your mix.');
  $('steps').scrollIntoView({block:'nearest'});
 };
 $('chooseSource').onclick=()=>{
