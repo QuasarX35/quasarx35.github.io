@@ -10,14 +10,15 @@ header,a{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 header{margin-bottom:1.5rem}
 h1{font-size:1.4rem;letter-spacing:-.04em;margin:0}
 a{color:inherit;text-decoration:none;overflow-wrap:anywhere;padding:.9rem 0}
-header a{font-size:.9rem}
+header>a{font-size:.9rem;text-align:right}
+@media(max-width:360px){header{flex-wrap:wrap;gap:0}}
 nav a{border-top:1px solid #8885}
 nav a:after{content:"↗";opacity:.65}
 a:hover{text-decoration:underline}
 input{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;margin-bottom:1rem}
 [hidden]{display:none}
 </style>
-<header><h1>QuasarX35</h1><a href="https://github.com/QuasarX35">GitHub</a></header>
+<header><h1><a href="https://github.com/QuasarX35">QuasarX35</a></h1><a href="https://script.google.com/macros/s/AKfycbxvocJ1zvy2KBCWxttc3d1ih9uGvB9ZElH75OeFyQCmyOB6IYdlinoLx1kP8ez6Uzk/exec">Sign in with Google</a></header>
 <main>
 <input type="search" aria-label="Search sites" placeholder="Search sites" hidden>
 <nav aria-label="Sites">
