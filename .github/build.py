@@ -3,7 +3,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from shutil import copytree, copy2
 
-HOME = """<a data-hub-home href="https://quasarx35.github.io/" target="_top" style="all:initial;box-sizing:border-box;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:2147483646;display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid #ffffff55;border-radius:10px;background:#17181e;color:#fff;font:500 16px/1.3 system-ui,sans-serif;box-shadow:0 2px 10px #0003;cursor:pointer">← Home</a>"""
+HOME = """<a data-hub-home href="https://quasarx35.github.io/?home" target="_top" style="all:initial;box-sizing:border-box;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:2147483646;display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid #ffffff55;border-radius:10px;background:#17181e;color:#fff;font:500 16px/1.3 system-ui,sans-serif;box-shadow:0 2px 10px #0003;cursor:pointer">← Home</a>"""
 
 class Document(HTMLParser):
     def __init__(self, html):
