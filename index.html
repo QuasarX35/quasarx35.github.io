@@ -44,22 +44,29 @@ input{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;margin-bottom:
   let reset;
   button.onclick = async () => {
     clearTimeout(reset);
-    try {
-      await navigator.clipboard.writeText(field.value);
-    } catch {
-      manual.hidden = false;
-      field.focus();
-      field.select();
-      field.setSelectionRange(0, field.value.length);
-      let copied = false;
-      try { copied = document.execCommand('copy'); } catch {}
-      if (!copied) {
+    // Some embedded browsers isolate the async clipboard from the device.
+    manual.hidden = false;
+    manual.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none';
+    field.focus({preventScroll:true});
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    manual.hidden = true;
+    manual.removeAttribute('style');
+    button.focus({preventScroll:true});
+    if (!copied) {
+      try {
+        await navigator.clipboard.writeText(field.value);
+      } catch {
+        manual.hidden = false;
+        field.focus();
+        field.select();
+        field.setSelectionRange(0, field.value.length);
         button.textContent = 'Try copying again';
         return;
       }
-      button.focus();
     }
-    manual.hidden = true;
     button.textContent = 'Copied!';
     reset = setTimeout(() => button.textContent = 'Copy Codex prompt', 2000);
   };
