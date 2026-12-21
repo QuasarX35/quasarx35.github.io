@@ -30,6 +30,33 @@ input{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;margin-bottom:
 <script>
 const list = document.querySelector('nav');
 const search = document.querySelector('input');
+const key = 'quasarx35.hub.recent';
+let recent = [];
+function sortSites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || '[]');
+    if (Array.isArray(saved)) recent = saved;
+  } catch {}
+  const links = new Map(Array.from(list.children, link => [link.href, link]));
+  for (const url of recent.slice().reverse()) {
+    const link = links.get(url);
+    if (link && link !== list.firstElementChild) list.prepend(link);
+  }
+}
+function remember(event) {
+  const link = event.target.closest('a');
+  if (!link || event.button > 1 || event.defaultPrevented) return;
+  recent = [link.href, ...recent.filter(url => url !== link.href)].slice(0, 100);
+  try { localStorage.setItem(key, JSON.stringify(recent)); } catch {}
+  setTimeout(sortSites, 0);
+}
+list.addEventListener('click', remember);
+list.addEventListener('auxclick', remember);
+window.addEventListener('pageshow', sortSites);
+window.addEventListener('storage', event => {
+  if (event.key === key) sortSites();
+});
+sortSites();
 function filterSites() {
   const query = search.value.trim().toLowerCase();
   for (const link of list.children) {
@@ -52,6 +79,7 @@ async function loadSites() {
     list.append(link);
   }
   search.hidden = list.children.length < 6;
+  sortSites();
   filterSites();
 }
 loadSites().catch(() => {
