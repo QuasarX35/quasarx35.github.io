@@ -17,6 +17,9 @@ nav a:after{content:"↗";opacity:.65}
 a:hover{text-decoration:underline}
 input{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;margin-bottom:1rem}
 [hidden]{display:none}
+#copy{font:500 .9rem system-ui;color:inherit;background:transparent;border:1px solid #8888;border-radius:9px;min-height:44px;padding:0 1rem;cursor:pointer}
+#copy:hover{background:#8882}
+#promptText{display:block;box-sizing:border-box;width:100%;margin-top:.6rem;font:16px/1.5 system-ui;padding:.5rem}
 </style>
 <header><h1><a href="https://github.com/QuasarX35">QuasarX35</a></h1><a id="sync" href="https://script.google.com/macros/s/AKfycbxvocJ1zvy2KBCWxttc3d1ih9uGvB9ZElH75OeFyQCmyOB6IYdlinoLx1kP8ez6Uzk/exec">Sign in with Google</a></header>
 <main>
@@ -27,7 +30,41 @@ input{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;margin-bottom:
 </nav>
 <p id="empty" hidden>No matching sites.</p>
 <p role="status"></p>
+<button type="button" id="copy" aria-live="polite">Copy Codex prompt</button>
+<div id="manual" hidden>
+  <p>Select and copy this prompt to paste into Codex.</p>
+  <textarea id="promptText" readonly rows="4" aria-label="Codex prompt">Add this website to my hub following https://quasarx35.github.io/AGENTS.md</textarea>
+</div>
 </main>
+<script>
+{
+  const button = document.getElementById('copy');
+  const field = document.getElementById('promptText');
+  const manual = document.getElementById('manual');
+  let reset;
+  button.onclick = async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(field.value);
+    } catch {
+      manual.hidden = false;
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      if (!copied) {
+        button.textContent = 'Try copying again';
+        return;
+      }
+      button.focus();
+    }
+    manual.hidden = true;
+    button.textContent = 'Copied!';
+    reset = setTimeout(() => button.textContent = 'Copy Codex prompt', 2000);
+  };
+}
+</script>
 <script>
 const list = document.querySelector('nav');
 const search = document.querySelector('input');
